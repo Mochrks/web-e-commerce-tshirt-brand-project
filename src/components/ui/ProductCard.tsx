@@ -130,12 +130,12 @@ const ProductCard = ({ product, surface = "dark" }: ProductCardProps) => {
           </div>
         </div>
 
-        {/* Action Buttons */}
+        {/* Action Buttons — equal height & width */}
         <div className="grid grid-cols-2 gap-2 pt-1">
           <button
             type="button"
             onClick={handleOpenQuickView}
-            className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-[12px] font-medium text-white bg-white/10 hover:bg-white/20 border border-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+            className="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 rounded-lg text-[12px] font-medium text-white bg-white/10 hover:bg-white/20 border border-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
           >
             <Eye className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Quick View</span>
@@ -143,7 +143,7 @@ const ProductCard = ({ product, surface = "dark" }: ProductCardProps) => {
           <button
             type="button"
             onClick={handleQuickAdd}
-            className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-[12px] font-semibold text-primary bg-blue-gradient hover:brightness-105 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 rounded-lg text-[12px] font-semibold text-primary bg-blue-gradient border border-transparent hover:brightness-105 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Add</span>

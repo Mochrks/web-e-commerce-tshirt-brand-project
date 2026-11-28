@@ -198,9 +198,9 @@ const QuickViewContent = ({ product }: QuickViewContentProps) => {
             </div>
           </div>
 
-          {/* Quantity & Actions — single aligned row */}
+          {/* Quantity & Actions — single aligned row (exact h-12 parity) */}
           <div className="flex items-center gap-3 pt-2 mt-auto">
-            <div className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.05] px-1.5 py-1.5 shrink-0">
+            <div className="inline-flex items-center h-12 rounded-full border border-white/15 bg-white/[0.05] px-1.5 shrink-0">
               <button
                 type="button"
                 aria-label="Decrease quantity"
