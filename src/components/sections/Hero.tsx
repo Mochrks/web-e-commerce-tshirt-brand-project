@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Sparkles, Star } from "lucide-react";
 import { baju } from "../../assets";
 import { HERO_COLORS, HERO_PRODUCT, SIZES } from "../../data";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
@@ -38,7 +39,7 @@ const Hero = () => {
   return (
     <section
       id="home"
-      className="relative flex md:flex-row flex-col items-center gap-10 md:gap-8 py-10 sm:py-16"
+      className="relative flex md:flex-row flex-col items-center gap-12 md:gap-10 py-10 sm:py-16"
     >
       {/* Left Content Column */}
       <motion.div
@@ -48,12 +49,15 @@ const Hero = () => {
         viewport={viewportConfig}
         className="flex-1 flex flex-col items-start relative z-[10] w-full"
       >
-        <motion.p
+        <motion.div
           variants={textVariant(0.05)}
-          className="font-poppins font-medium text-[14px] sm:text-[16px] uppercase tracking-[0.22em] text-secondary mb-2"
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary/10 border border-secondary/25 mb-4"
         >
-          Choose product
-        </motion.p>
+          <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" aria-hidden="true" />
+          <span className="font-poppins font-medium text-[12px] sm:text-[13px] uppercase tracking-[0.2em] text-secondary">
+            Choose product
+          </span>
+        </motion.div>
 
         <motion.p variants={textVariant(0.1)} className={`${styles.paragraph} max-w-[440px] mb-6`}>
           Choose a t-shirt that matches your personal style and complements your wardrobe.
@@ -99,10 +103,10 @@ const Hero = () => {
 
         {/* Price + Single Page H1 */}
         <motion.div variants={textVariant(0.25)} className="flex items-baseline gap-4 flex-wrap">
-          <h1 className="font-poppins font-bold text-[40px] xs:text-[50px] sm:text-[60px] text-white leading-[1.1] tracking-tight">
+          <h1 className="font-poppins font-bold text-[42px] xs:text-[52px] sm:text-[64px] text-white leading-[1.08] tracking-tight">
             {HERO_PRODUCT.name}
           </h1>
-          <span className="font-poppins font-semibold text-[26px] sm:text-[32px] text-gradient">
+          <span className="font-poppins font-semibold text-[28px] sm:text-[34px] text-gradient">
             ${HERO_PRODUCT.price}
           </span>
         </motion.div>
@@ -130,18 +134,20 @@ const Hero = () => {
         </motion.div>
       </motion.div>
 
-      {/* Right Product Showcase Column */}
+      {/* Right Animated Product Showcase Column */}
       <motion.div
         variants={staggerContainer(0.1, 0.1)}
         initial="hidden"
         whileInView="show"
         viewport={viewportConfig}
-        className="flex-1 flex justify-center items-center relative w-full min-h-[320px] sm:min-h-[440px]"
+        className="flex-1 flex justify-center items-center relative w-full min-h-[360px] sm:min-h-[480px]"
       >
-        {/* Ambient Glows */}
-        <div
+        {/* Breathing Ambient Glows */}
+        <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute z-[0] w-[70%] h-[70%] rounded-full white__gradient opacity-55"
+          animate={{ scale: [1, 1.08, 1], opacity: [0.45, 0.65, 0.45] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute z-[0] w-[70%] h-[70%] rounded-full white__gradient"
         />
         <div
           aria-hidden="true"
@@ -151,34 +157,96 @@ const Hero = () => {
           aria-hidden="true"
           className="pointer-events-none absolute z-[0] w-[80%] h-[65%] -left-[20%] -top-[15%] rounded-full gradient-07 opacity-35"
         />
-        {/* Dynamic subtle color tint matching selected swatch */}
-        <div
+
+        {/* Dynamic Color-Reactive Spotlight Aura */}
+        <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute z-[1] w-[220px] h-[220px] sm:w-[280px] sm:h-[280px] rounded-full blur-[90px] opacity-30 transition-colors duration-500"
+          animate={{ scale: [0.95, 1.12, 0.95], opacity: [0.3, 0.5, 0.3] }}
+          transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute z-[1] w-[240px] h-[240px] sm:w-[320px] sm:h-[320px] rounded-full blur-[95px] transition-colors duration-500"
           style={{ backgroundColor: heroColor.hex }}
         />
 
-        {/* Decorative Concentric Circles */}
+        {/* Animated Concentric Orbital Rings */}
+        <motion.div
+          aria-hidden="true"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+          className="pointer-events-none absolute z-[1] border border-dashed border-secondary/25 w-[260px] h-[260px] sm:w-[350px] sm:h-[350px] rounded-full"
+        >
+          <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-secondary shadow-[0_0_12px_#00f6ff]" />
+        </motion.div>
+
+        <motion.div
+          aria-hidden="true"
+          animate={{ rotate: -360 }}
+          transition={{ duration: 42, repeat: Infinity, ease: "linear" }}
+          className="pointer-events-none absolute z-[1] border border-white/10 w-[330px] h-[330px] sm:w-[445px] sm:h-[445px] rounded-full"
+        >
+          <span className="absolute top-1/2 -right-1.5 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-p1nk shadow-[0_0_12px_#C75AF6]" />
+        </motion.div>
+
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute z-[1] border border-gray-300/10 w-[260px] h-[260px] sm:w-[340px] sm:h-[340px] rounded-full"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute z-[1] border border-gray-300/10 w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] rounded-full"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute z-[1] border border-gray-300/[0.06] w-[420px] h-[420px] sm:w-[540px] sm:h-[540px] rounded-full hidden xs:block"
+          className="pointer-events-none absolute z-[1] border border-white/[0.06] w-[420px] h-[420px] sm:w-[535px] sm:h-[535px] rounded-full hidden xs:block"
         />
 
-        <motion.img
+        {/* Floating Glass Badge — Top Right */}
+        <motion.div
+          animate={{ y: [0, -8, 0] }}
+          transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
+          className="hidden sm:flex items-center gap-2 absolute top-8 right-2 lg:right-4 z-[8] px-3.5 py-2 rounded-2xl bg-[#0d1222]/80 backdrop-blur-md border border-white/15 shadow-xl"
+        >
+          <Sparkles className="w-4 h-4 text-secondary" aria-hidden="true" />
+          <div className="flex flex-col leading-tight">
+            <span className="text-[11px] font-semibold text-white">Signature Drop</span>
+            <span className="text-[10px] text-dimWhite">240 GSM Combed Cotton</span>
+          </div>
+        </motion.div>
+
+        {/* Floating Glass Badge — Bottom Left */}
+        <motion.div
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
+          className="hidden sm:flex items-center gap-2.5 absolute bottom-10 left-0 lg:left-2 z-[8] px-3.5 py-2 rounded-2xl bg-[#0d1222]/80 backdrop-blur-md border border-white/15 shadow-xl"
+        >
+          <span
+            className="w-3.5 h-3.5 rounded-full border border-white/40 shrink-0 transition-colors duration-300"
+            style={{ backgroundColor: heroColor.hex }}
+            aria-hidden="true"
+          />
+          <div className="flex flex-col leading-tight">
+            <span className="text-[11px] font-semibold text-white flex items-center gap-1">
+              {heroColor.name}
+              <Star className="w-3 h-3 text-amber-300 fill-current" aria-hidden="true" />
+              <span className="text-amber-300">4.9</span>
+            </span>
+            <span className="text-[10px] text-dimWhite">Size {heroSize} • Ready to Ship</span>
+          </div>
+        </motion.div>
+
+        {/* Continuously Floating Hero T-Shirt + Ground Shadow */}
+        <motion.div
           variants={fadeIn("left", "tween", 0.2, 0.7)}
-          src={baju}
-          alt={HERO_PRODUCT.alt}
-          fetchPriority="high"
-          className="w-full max-w-[360px] sm:max-w-[460px] h-auto object-contain relative z-[5] drop-shadow-[0_28px_40px_rgba(0,0,0,0.75)]"
-        />
+          className="relative z-[5] flex flex-col items-center"
+        >
+          <motion.img
+            src={baju}
+            alt={HERO_PRODUCT.alt}
+            fetchPriority="high"
+            animate={{ y: [0, -14, 0], rotate: [0, 1.4, -1.2, 0] }}
+            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+            whileHover={{ scale: 1.05, rotate: 0 }}
+            className="w-full max-w-[340px] sm:max-w-[440px] h-auto object-contain drop-shadow-[0_32px_45px_rgba(0,0,0,0.85)] cursor-pointer select-none"
+          />
+          {/* Subtle animated ground shadow synced with floating motion */}
+          <motion.div
+            aria-hidden="true"
+            animate={{ scaleX: [1, 0.82, 1], opacity: [0.5, 0.28, 0.5] }}
+            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+            className="w-44 sm:w-56 h-5 -mt-4 rounded-full bg-black/80 blur-md pointer-events-none"
+          />
+        </motion.div>
       </motion.div>
     </section>
   );

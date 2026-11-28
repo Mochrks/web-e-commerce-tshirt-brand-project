@@ -7,7 +7,6 @@ import throne from "./svg/throne.svg";
 import selena from "./svg/selena.svg";
 import tv from "./svg/tv.svg";
 import sv from "./svg/sv.svg";
-import model from "./png/model.png";
 import fav1 from "./svg/fav1.svg";
 import fav2 from "./svg/fav2.svg";
 import fav3 from "./svg/fav3.svg";
@@ -42,7 +41,6 @@ export {
   fav1,
   fav2,
   fav3,
-  model,
   throne,
   selena,
   tv,
