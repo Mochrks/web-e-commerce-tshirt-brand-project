@@ -43,6 +43,7 @@ const CartDrawer = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Shopping bag"
+          data-lenis-prevent
         >
           {/* Backdrop */}
           <motion.div

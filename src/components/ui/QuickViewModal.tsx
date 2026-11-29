@@ -280,6 +280,7 @@ const QuickViewModal = () => {
           role="dialog"
           aria-modal="true"
           aria-label={`${product.name} details`}
+          data-lenis-prevent
         >
           <motion.div
             initial={{ opacity: 0 }}

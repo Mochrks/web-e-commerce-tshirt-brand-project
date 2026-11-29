@@ -32,6 +32,7 @@ const WishlistDrawer = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Saved wishlist"
+          data-lenis-prevent
         >
           <motion.div
             initial={{ opacity: 0 }}
