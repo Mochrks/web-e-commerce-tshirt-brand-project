@@ -1,16 +1,16 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { HERO_PRODUCT, PRODUCTS, SIZES } from "../../data";
+import { HERO_COLORS, HERO_PRODUCT, PRODUCTS, SIZES } from "../../data";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { addToCart } from "../../store/slices/cartSlice";
 import { setHeroColor, setHeroSize } from "../../store/slices/catalogSlice";
 import { showToast } from "../../store/slices/uiSlice";
 import styles from "../../styles/style";
-import { fadeIn, staggerContainer, textVariant, viewportConfig } from "../../utils/motion";
+import { fadeIn, staggerContainer, viewportConfig } from "../../utils/motion";
 import AddToCartButton from "../ui/AddToCartButton";
 import ColorSwatches from "../ui/ColorSwatches";
-import HeroDesignPreview from "../ui/HeroDesignPreview";
+import HeroShirtMockup from "../ui/HeroShirtMockup";
 
 const HERO_DESIGNS = [HERO_PRODUCT, ...PRODUCTS];
 
@@ -21,17 +21,11 @@ const Hero = () => {
   const [designIndex, setDesignIndex] = useState(0);
 
   const currentProduct = HERO_DESIGNS[designIndex];
-  const activeColor = currentProduct.colors.some((c) => c.id === heroColor.id)
-    ? heroColor
-    : currentProduct.colors[0];
+  const activeColor = heroColor;
 
   const selectDesign = (nextIndex: number) => {
     const wrapped = (nextIndex + HERO_DESIGNS.length) % HERO_DESIGNS.length;
     setDesignIndex(wrapped);
-    const nextProduct = HERO_DESIGNS[wrapped];
-    if (!nextProduct.colors.some((c) => c.id === heroColor.id)) {
-      dispatch(setHeroColor(nextProduct.colors[0]));
-    }
   };
 
   const handleAddHeroToCart = () => {
@@ -68,20 +62,23 @@ const Hero = () => {
         className="w-full md:w-[48%] flex flex-col items-start relative z-[10]"
       >
         <motion.p
-          variants={textVariant(0.05)}
+          variants={fadeIn("right", "tween", 0.05, 0.5)}
           className="font-poppins font-medium text-[13px] sm:text-[14px] uppercase tracking-[0.22em] text-secondary mb-2"
         >
           Choose product
         </motion.p>
 
-        <motion.p variants={textVariant(0.1)} className={`${styles.paragraph} max-w-[440px] mb-6`}>
+        <motion.p
+          variants={fadeIn("right", "tween", 0.1, 0.5)}
+          className={`${styles.paragraph} max-w-[440px] mb-6`}
+        >
           Choose a t-shirt that matches your personal style and complements your wardrobe.
         </motion.p>
 
         {/* Interactive Color Swatches */}
         <motion.div variants={fadeIn("right", "tween", 0.15, 0.55)} className="mb-5">
           <ColorSwatches
-            colors={currentProduct.colors}
+            colors={HERO_COLORS}
             selectedColor={activeColor}
             onSelect={(color) => dispatch(setHeroColor(color))}
           />
@@ -207,7 +204,12 @@ const Hero = () => {
               transition={{ duration: 0.35, ease: "easeInOut" }}
               className="w-full flex justify-center items-center px-10 sm:px-12"
             >
-              <HeroDesignPreview product={currentProduct} color={activeColor} />
+              <HeroShirtMockup
+                productId={currentProduct.id}
+                colorHex={activeColor.hex}
+                colorName={activeColor.name}
+                alt={currentProduct.alt}
+              />
             </motion.div>
           </AnimatePresence>
 
