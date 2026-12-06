@@ -1,5 +1,7 @@
-import { motion } from "framer-motion";
-import { HERO_COLORS, HERO_PRODUCT, SIZES } from "../../data";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { HERO_PRODUCT, PRODUCTS, SIZES } from "../../data";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { addToCart } from "../../store/slices/cartSlice";
 import { setHeroColor, setHeroSize } from "../../store/slices/catalogSlice";
@@ -8,28 +10,45 @@ import styles from "../../styles/style";
 import { fadeIn, staggerContainer, textVariant, viewportConfig } from "../../utils/motion";
 import AddToCartButton from "../ui/AddToCartButton";
 import ColorSwatches from "../ui/ColorSwatches";
-import HeroShirtMockup from "../ui/HeroShirtMockup";
+import HeroDesignPreview from "../ui/HeroDesignPreview";
+
+const HERO_DESIGNS = [HERO_PRODUCT, ...PRODUCTS];
 
 const Hero = () => {
   const dispatch = useAppDispatch();
   const heroColor = useAppSelector((state) => state.catalog.heroColor);
   const heroSize = useAppSelector((state) => state.catalog.heroSize);
+  const [designIndex, setDesignIndex] = useState(0);
+
+  const currentProduct = HERO_DESIGNS[designIndex];
+  const activeColor = currentProduct.colors.some((c) => c.id === heroColor.id)
+    ? heroColor
+    : currentProduct.colors[0];
+
+  const selectDesign = (nextIndex: number) => {
+    const wrapped = (nextIndex + HERO_DESIGNS.length) % HERO_DESIGNS.length;
+    setDesignIndex(wrapped);
+    const nextProduct = HERO_DESIGNS[wrapped];
+    if (!nextProduct.colors.some((c) => c.id === heroColor.id)) {
+      dispatch(setHeroColor(nextProduct.colors[0]));
+    }
+  };
 
   const handleAddHeroToCart = () => {
     dispatch(
       addToCart({
-        productId: HERO_PRODUCT.id,
-        name: HERO_PRODUCT.name,
-        price: HERO_PRODUCT.price,
-        image: HERO_PRODUCT.image,
-        color: heroColor,
+        productId: currentProduct.id,
+        name: currentProduct.name,
+        price: currentProduct.price,
+        image: currentProduct.image,
+        color: activeColor,
         size: heroSize,
         quantity: 1,
       })
     );
     dispatch(
       showToast({
-        message: `${HERO_PRODUCT.name} (${heroColor.name}, Size ${heroSize}) added to your bag`,
+        message: `${currentProduct.name} (${activeColor.name}, Size ${heroSize}) added to your bag`,
         type: "success",
       })
     );
@@ -62,8 +81,8 @@ const Hero = () => {
         {/* Interactive Color Swatches */}
         <motion.div variants={fadeIn("right", "tween", 0.15, 0.55)} className="mb-5">
           <ColorSwatches
-            colors={HERO_COLORS}
-            selectedColor={heroColor}
+            colors={currentProduct.colors}
+            selectedColor={activeColor}
             onSelect={(color) => dispatch(setHeroColor(color))}
           />
         </motion.div>
@@ -97,23 +116,30 @@ const Hero = () => {
           })}
         </motion.div>
 
-        {/* Price + Single Page H1 */}
-        <motion.div variants={textVariant(0.25)} className="flex items-baseline gap-4 flex-wrap">
-          <h1 className="font-poppins font-bold text-[42px] xs:text-[52px] sm:text-[62px] text-white leading-[1.08] tracking-tight">
-            {HERO_PRODUCT.name}
-          </h1>
-          <span className="font-poppins font-semibold text-[28px] sm:text-[34px] text-gradient">
-            ${HERO_PRODUCT.price}
-          </span>
-        </motion.div>
+        {/* Price + Single Page H1 + Poetic Description (Fade Transition on Design Change) */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentProduct.id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25, ease: "easeInOut" }}
+            className="w-full"
+          >
+            <div className="flex items-baseline gap-4 flex-wrap">
+              <h1 className="font-poppins font-bold text-[42px] xs:text-[52px] sm:text-[62px] text-white leading-[1.08] tracking-tight">
+                {currentProduct.name}
+              </h1>
+              <span className="font-poppins font-semibold text-[28px] sm:text-[34px] text-gradient">
+                ${currentProduct.price}
+              </span>
+            </div>
 
-        {/* Poetic Description */}
-        <motion.p
-          variants={textVariant(0.3)}
-          className={`${styles.paragraph} max-w-[520px] mt-4 text-left`}
-        >
-          {HERO_PRODUCT.description}
-        </motion.p>
+            <p className={`${styles.paragraph} max-w-[520px] mt-4 text-left`}>
+              {currentProduct.description}
+            </p>
+          </motion.div>
+        </AnimatePresence>
 
         {/* Action CTA */}
         <motion.div
@@ -130,8 +156,8 @@ const Hero = () => {
         </motion.div>
       </motion.div>
 
-      {/* Right Product Showcase Column — Dynamic Color-Tinted 3D T-Shirt */}
-      <div className="w-full md:w-[52%] flex justify-center items-center relative min-h-[380px] sm:min-h-[500px]">
+      {/* Right Product Showcase Column — Dynamic Color-Tinted 3D T-Shirt & Design Switcher */}
+      <div className="w-full md:w-[52%] flex flex-col justify-center items-center relative min-h-[400px] sm:min-h-[520px]">
         {/* Subtle Ambient Glows */}
         <div
           aria-hidden="true"
@@ -144,7 +170,7 @@ const Hero = () => {
         <div
           aria-hidden="true"
           className="pointer-events-none absolute z-[1] w-[260px] h-[260px] sm:w-[340px] sm:h-[340px] rounded-full blur-[95px] opacity-25 transition-colors duration-500"
-          style={{ backgroundColor: heroColor.hex }}
+          style={{ backgroundColor: activeColor.hex }}
         />
 
         {/* Static Concentric Circles */}
@@ -161,11 +187,58 @@ const Hero = () => {
           className="pointer-events-none absolute z-[1] border border-gray-300/[0.06] w-[440px] h-[440px] sm:w-[590px] sm:h-[590px] rounded-full hidden xs:block"
         />
 
-        <HeroShirtMockup
-          colorHex={heroColor.hex}
-          colorName={heroColor.name}
-          alt={HERO_PRODUCT.alt}
-        />
+        {/* Showcase with Left / Right Controls & Fade Animation */}
+        <div className="relative z-[5] w-full flex items-center justify-center">
+          <button
+            type="button"
+            onClick={() => selectDesign(designIndex - 1)}
+            aria-label="Previous design"
+            className="absolute left-0 sm:left-2 z-[15] w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/[0.06] hover:bg-secondary/20 border border-white/15 hover:border-secondary text-white flex items-center justify-center backdrop-blur-md transition-all duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+          </button>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentProduct.id}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.35, ease: "easeInOut" }}
+              className="w-full flex justify-center items-center px-10 sm:px-12"
+            >
+              <HeroDesignPreview product={currentProduct} color={activeColor} />
+            </motion.div>
+          </AnimatePresence>
+
+          <button
+            type="button"
+            onClick={() => selectDesign(designIndex + 1)}
+            aria-label="Next design"
+            className="absolute right-0 sm:right-2 z-[15] w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/[0.06] hover:bg-secondary/20 border border-white/15 hover:border-secondary text-white flex items-center justify-center backdrop-blur-md transition-all duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Design Pagination Dots */}
+        <div className="relative z-[10] flex items-center gap-2 mt-4">
+          {HERO_DESIGNS.map((design, idx) => {
+            const isActive = idx === designIndex;
+            return (
+              <button
+                key={design.id}
+                type="button"
+                onClick={() => selectDesign(idx)}
+                aria-label={`Select ${design.name} design`}
+                aria-current={isActive ? "true" : undefined}
+                className={`h-2 rounded-full transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
+                  isActive ? "w-6 bg-secondary" : "w-2 bg-white/25 hover:bg-white/50"
+                }`}
+              />
+            );
+          })}
+        </div>
       </div>
     </section>
   );
