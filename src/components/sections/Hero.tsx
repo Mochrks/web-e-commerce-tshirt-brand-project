@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { baju } from "../../assets";
 import { HERO_COLORS, HERO_PRODUCT, SIZES } from "../../data";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { addToCart } from "../../store/slices/cartSlice";
@@ -9,6 +8,7 @@ import styles from "../../styles/style";
 import { fadeIn, staggerContainer, textVariant, viewportConfig } from "../../utils/motion";
 import AddToCartButton from "../ui/AddToCartButton";
 import ColorSwatches from "../ui/ColorSwatches";
+import HeroShirtMockup from "../ui/HeroShirtMockup";
 
 const Hero = () => {
   const dispatch = useAppDispatch();
@@ -130,7 +130,7 @@ const Hero = () => {
         </motion.div>
       </motion.div>
 
-      {/* Right Product Showcase Column — Clean, Enlarged, Static T-Shirt */}
+      {/* Right Product Showcase Column — Dynamic Color-Tinted 3D T-Shirt */}
       <div className="w-full md:w-[52%] flex justify-center items-center relative min-h-[380px] sm:min-h-[500px]">
         {/* Subtle Ambient Glows */}
         <div
@@ -161,11 +161,10 @@ const Hero = () => {
           className="pointer-events-none absolute z-[1] border border-gray-300/[0.06] w-[440px] h-[440px] sm:w-[590px] sm:h-[590px] rounded-full hidden xs:block"
         />
 
-        <img
-          src={baju}
+        <HeroShirtMockup
+          colorHex={heroColor.hex}
+          colorName={heroColor.name}
           alt={HERO_PRODUCT.alt}
-          fetchPriority="high"
-          className="w-full max-w-[420px] sm:max-w-[520px] lg:max-w-[580px] h-auto object-contain relative z-[5] drop-shadow-[0_28px_40px_rgba(0,0,0,0.8)] select-none"
         />
       </div>
     </section>
