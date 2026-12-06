@@ -81,10 +81,10 @@ function buildBlankFabricLumMap(src: ImageData): Float32Array {
       const chroma = (maxC - minC) / 255;
 
       const inPrintBox = x >= printMinX && x <= printMaxX && y >= printMinY && y <= printMaxY;
-      const fabricLike = lum <= 0.25 && chroma <= 0.06;
+      const fabricLike = lum <= 0.22 && chroma <= 0.06;
 
       if (!inPrintBox || fabricLike) {
-        lumMap[idx] = Math.min(0.24, lum);
+        lumMap[idx] = Math.min(0.23, lum);
         isFabric[idx] = 1;
       } else {
         lumMap[idx] = -1;
@@ -183,19 +183,115 @@ async function extractBackGraphicOverlay(
   const cropData = cropCtx.getImageData(0, 0, rectW, rectH);
   const cd = cropData.data;
 
+  // Flood-fill from outer borders to mark all connected white/light studio background
+  const totalPx = rectW * rectH;
+  const isStudioBg = new Uint8Array(totalPx);
+  const queue = new Int32Array(totalPx);
+  let head = 0;
+  let tail = 0;
+
+  const isBgPixel = (idx: number) => {
+    const p = idx * 4;
+    const r = cd[p];
+    const g = cd[p + 1];
+    const b = cd[p + 2];
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
+    const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
+    const chroma = (maxC - minC) / 255;
+    return lum > 0.78 && chroma < 0.12;
+  };
+
+  for (let x = 0; x < rectW; x++) {
+    const topIdx = x;
+    const botIdx = (rectH - 1) * rectW + x;
+    if (!isStudioBg[topIdx] && isBgPixel(topIdx)) {
+      isStudioBg[topIdx] = 1;
+      queue[tail++] = topIdx;
+    }
+    if (!isStudioBg[botIdx] && isBgPixel(botIdx)) {
+      isStudioBg[botIdx] = 1;
+      queue[tail++] = botIdx;
+    }
+  }
+  for (let y = 1; y < rectH - 1; y++) {
+    const leftIdx = y * rectW;
+    const rightIdx = y * rectW + (rectW - 1);
+    if (!isStudioBg[leftIdx] && isBgPixel(leftIdx)) {
+      isStudioBg[leftIdx] = 1;
+      queue[tail++] = leftIdx;
+    }
+    if (!isStudioBg[rightIdx] && isBgPixel(rightIdx)) {
+      isStudioBg[rightIdx] = 1;
+      queue[tail++] = rightIdx;
+    }
+  }
+
+  while (head < tail) {
+    const curr = queue[head++];
+    const cx = curr % rectW;
+    const cy = (curr - cx) / rectW;
+
+    if (cx > 0) {
+      const n = curr - 1;
+      if (!isStudioBg[n] && isBgPixel(n)) {
+        isStudioBg[n] = 1;
+        queue[tail++] = n;
+      }
+    }
+    if (cx < rectW - 1) {
+      const n = curr + 1;
+      if (!isStudioBg[n] && isBgPixel(n)) {
+        isStudioBg[n] = 1;
+        queue[tail++] = n;
+      }
+    }
+    if (cy > 0) {
+      const n = curr - rectW;
+      if (!isStudioBg[n] && isBgPixel(n)) {
+        isStudioBg[n] = 1;
+        queue[tail++] = n;
+      }
+    }
+    if (cy < rectH - 1) {
+      const n = curr + rectW;
+      if (!isStudioBg[n] && isBgPixel(n)) {
+        isStudioBg[n] = 1;
+        queue[tail++] = n;
+      }
+    }
+  }
+
+  // Dilate studio background mask by 3px to eliminate edge fringes near collar/shoulders
+  const dilatedBg = new Uint8Array(isStudioBg);
+  for (let pass = 0; pass < 3; pass++) {
+    const prev = pass === 0 ? isStudioBg : new Uint8Array(dilatedBg);
+    for (let y = 1; y < rectH - 1; y++) {
+      for (let x = 1; x < rectW - 1; x++) {
+        const idx = y * rectW + x;
+        if (prev[idx]) continue;
+        if (prev[idx - 1] || prev[idx + 1] || prev[idx - rectW] || prev[idx + rectW]) {
+          dilatedBg[idx] = 1;
+        }
+      }
+    }
+  }
+
   // Detect whether the source shirt torso is dark or light
   let lumSum = 0;
   let lumCount = 0;
   for (let sy = Math.floor(rectH * 0.22); sy < Math.floor(rectH * 0.3); sy += 2) {
     for (let sx = Math.floor(rectW * 0.42); sx < Math.floor(rectW * 0.58); sx += 2) {
-      const p = (sy * rectW + sx) * 4;
+      const idx = sy * rectW + sx;
+      if (dilatedBg[idx]) continue;
+      const p = idx * 4;
       lumSum += (0.299 * cd[p] + 0.587 * cd[p + 1] + 0.114 * cd[p + 2]) / 255;
       lumCount++;
     }
   }
   const isLightShirt = lumCount > 0 && lumSum / lumCount > 0.55;
 
-  // Isolate graphic print inside the torso region (excluding outer studio background)
+  // Isolate graphic print inside the torso region (excluding studio background)
   const torsoMinX = Math.floor(rectW * 0.25);
   const torsoMaxX = Math.ceil(rectW * 0.75);
   const torsoMinY = Math.floor(rectH * 0.2);
@@ -212,7 +308,10 @@ async function extractBackGraphicOverlay(
 
   for (let y = torsoMinY; y <= torsoMaxY; y++) {
     for (let x = torsoMinX; x <= torsoMaxX; x++) {
-      const p = (y * rectW + x) * 4;
+      const idx = y * rectW + x;
+      if (dilatedBg[idx]) continue;
+
+      const p = idx * 4;
       const r = cd[p];
       const g = cd[p + 1];
       const b = cd[p + 2];
@@ -248,10 +347,10 @@ async function extractBackGraphicOverlay(
   const srcBoxW = rectW * 0.5;
   const srcBoxH = rectH * 0.65;
 
-  const dstW = targetW * 0.44;
-  const dstH = targetH * 0.54;
-  const dstX = targetW * 0.28;
-  const dstY = targetH * 0.2;
+  const dstW = targetW * 0.42;
+  const dstH = targetH * 0.52;
+  const dstX = targetW * 0.29;
+  const dstY = targetH * 0.22;
 
   oCtx.save();
   // Slight perspective alignment with the 3D shirt torso
